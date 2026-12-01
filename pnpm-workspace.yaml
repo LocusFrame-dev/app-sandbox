@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+# Dependency build scripts (pnpm denies unlisted ones and fails the install).
+# - better-sqlite3 ships prebuilt binaries (no install script); listed so a
+#   future source-build fallback is not silently skipped.
+# - esbuild (via drizzle-kit / tsx / vite) installs its platform binary through
+#   optionalDependencies; its postinstall is only a check, so it stays off.
+allowBuilds:
+  better-sqlite3: true
+  esbuild: false

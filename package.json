@@ -1,0 +1,35 @@
+{
+  "name": "app-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @app-template/web dev",
+    "dev:server": "pnpm --filter @app-template/server dev",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
+    "test": "pnpm -r --workspace-concurrency=1 test && pnpm test:scripts",
+    "test:scripts": "vitest run --dir scripts",
+    "license:check": "node scripts/license-check.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm license:check",
+    "e2e:prepare": "node scripts/e2e-placeholder.mjs",
+    "e2e": "node scripts/e2e-placeholder.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "spdx-expression-parse": "^5.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

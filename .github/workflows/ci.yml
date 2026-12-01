@@ -1,0 +1,107 @@
+# app-template CI — 초안 (인프라 산타, pm-council 015)
+# 놓일 곳: .github/workflows/ci.yml (사람 첫 커밋. 작업자 브랜치의 .github/ 변경은 브릿지가 올리기를 거부)
+# 원칙(013/05·07, 014/07):
+#  - required check는 ci-gate 하나. 앞 job이 모두 success일 때만 통과.
+#  - paths-ignore·조건부 skip 없음. 뒤 태스크의 검사는 앞 태스크의 "자리 스크립트"로 먼저 초록.
+#  - pull_request_target 없음, 최상단 permissions: contents: read, 비밀 사용 없음.
+#  - job 4개(check·test·e2e·ci-gate)로 분 올림 손실을 줄임.
+# 액션 버전: 커밋 직전에 각 액션의 최신 메이저를 확인해 주세요(아래는 작성 시점 기준).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main, "autopilot/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4          # package.json의 packageManager 버전을 따름
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm license:check
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_WORKERS: "2"                      # 공개 저장소 러너 기준. 로컬 기본값도 2(데스크톱 부하 대책은 로컬 env로)
+      # 포트는 템플릿 기본값(웹 44300 · API 44350)을 그대로 씀
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright 브라우저 캐시
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # T1~T3: e2e:prepare·e2e는 자리 스크립트(메시지 출력 후 성공). T4가 실제 명령으로 바꿈.
+      #   e2e:prepare → playwright install --with-deps chromium
+      #   e2e         → playwright test
+      - run: pnpm e2e:prepare
+      - run: pnpm e2e
+      - name: 스크린샷 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: e2e/screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  ci-gate:
+    name: ci-gate
+    if: always()
+    needs: [check, test, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 앞 job이 모두 success인지 확인
+        env:
+          R_CHECK: ${{ needs.check.result }}
+          R_TEST: ${{ needs.test.result }}
+          R_E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "check=$R_CHECK test=$R_TEST e2e=$R_E2E"
+          for r in "$R_CHECK" "$R_TEST" "$R_E2E"; do
+            if [ "$r" != "success" ]; then
+              echo "::error::ci-gate 실패: success가 아닌 job이 있어요 ($r)"
+              exit 1
+            fi
+          done

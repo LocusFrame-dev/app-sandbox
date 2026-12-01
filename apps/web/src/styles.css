@@ -1,0 +1,113 @@
+/*
+ * Neutral base styles (no design system or brand).
+ * Layout rule: nothing may be wider than the viewport (no horizontal scroll at
+ * 390px or 1280px). Use fluid widths (max-width + padding), let flex rows wrap,
+ * and break long words. Do not use fixed px widths or `100vw` (it includes the
+ * scrollbar). styles.test.ts checks these rules.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.app-header {
+  border-bottom: 1px solid #d0d0d0;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.nav > * {
+  min-width: 0;
+}
+
+.nav-brand {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-links a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  padding-block: 1.5rem;
+}
+
+.panel {
+  padding: 1rem;
+  border: 1px solid #d0d0d0;
+  border-radius: 0.25rem;
+}
+
+.panel > h2 {
+  margin-top: 0;
+  font-size: 1.125rem;
+}
+
+[data-health='error'] {
+  color: #a00000;
+}
+
+button {
+  font: inherit;
+}

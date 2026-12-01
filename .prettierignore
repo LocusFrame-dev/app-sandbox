@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+coverage/
+pnpm-lock.yaml
+e2e/screenshots/
+test-results/
+playwright-report/
+blob-report/
+
+# Protected files (edited by PM / owner only)
+AGENTS.common.md
+AGENTS.md
+CLAUDE.md
+.ai-collab/
+.github/
