@@ -1,10 +1,12 @@
 import { Link, usePathname } from './router';
+import { AboutPage } from './pages/AboutPage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-/** Route table: `/` is home, everything else is the 404 screen. */
+/** Route table: `/` is home, `/about` is about, everything else is the 404 screen. */
 function renderRoute(pathname: string) {
   if (pathname === '/') return <HomePage />;
+  if (pathname === '/about') return <AboutPage />;
   return <NotFoundPage pathname={pathname} />;
 }
 
@@ -22,6 +24,11 @@ export function App() {
             <li>
               <Link to="/" aria-current={pathname === '/' ? 'page' : undefined}>
                 Home
+              </Link>
+            </li>
+            <li>
+              <Link to="/about" aria-current={pathname === '/about' ? 'page' : undefined}>
+                About
               </Link>
             </li>
           </ul>
