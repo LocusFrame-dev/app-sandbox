@@ -53,6 +53,22 @@ describe('routing', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('shows the about screen at /about without calling the API', () => {
+    const fetchMock = stubFetch(async () => jsonResponse(healthy));
+    renderAt('/about');
+    expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeTruthy();
+    expect(screen.getByText('app-sandbox — 자동 머지 시험용')).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Page not found' })).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['/about/extra', '/About', '/aboutx'])('still shows the 404 screen for %s', (path) => {
+    stubFetch(async () => jsonResponse(healthy));
+    renderAt(path);
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
+    expect(screen.queryByText('app-sandbox — 자동 머지 시험용')).toBeNull();
+  });
+
   it('navigates from the 404 screen to home without a page reload', async () => {
     stubFetch(async () => jsonResponse(healthy));
     renderAt('/missing');
