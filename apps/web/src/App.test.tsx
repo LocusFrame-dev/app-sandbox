@@ -30,6 +30,7 @@ describe('layout', () => {
     renderAt('/');
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
+    expect(within(nav).getByRole('link', { name: 'About' }).getAttribute('href')).toBe('/about');
     expect(screen.getByRole('main')).toBeTruthy();
     await screen.findByText(/Server is up/);
   });
@@ -76,6 +77,45 @@ describe('routing', () => {
     expect(window.location.pathname).toBe('/');
     expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeTruthy();
     await screen.findByText(/Server is up/);
+  });
+
+  it('navigates to /about from the nav About link without a page reload', async () => {
+    const fetchMock = stubFetch(async () => jsonResponse(healthy));
+    renderAt('/');
+    await screen.findByText(/Server is up/);
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const notPrevented = fireEvent.click(within(nav).getByRole('link', { name: 'About' }));
+    // Default prevented: the app router handled it (no full page load).
+    expect(notPrevented).toBe(false);
+    expect(pushState).toHaveBeenCalledWith(null, '', '/about');
+    expect(window.location.pathname).toBe('/about');
+    expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeTruthy();
+    expect(screen.getByText('app-sandbox — 자동 머지 시험용')).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: 'About' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows home and about links on the 404 screen', () => {
+    stubFetch(async () => jsonResponse(healthy));
+    renderAt('/missing');
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('link', { name: 'Go to home' }).getAttribute('href')).toBe('/');
+    expect(within(main).getByRole('link', { name: 'Go to about' }).getAttribute('href')).toBe(
+      '/about',
+    );
+  });
+
+  it('navigates from the 404 screen to about without a page reload', () => {
+    stubFetch(async () => jsonResponse(healthy));
+    renderAt('/missing');
+    const notPrevented = fireEvent.click(screen.getByRole('link', { name: 'Go to about' }));
+    expect(notPrevented).toBe(false);
+    expect(window.location.pathname).toBe('/about');
+    expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeTruthy();
+    expect(screen.getByText('app-sandbox — 자동 머지 시험용')).toBeTruthy();
   });
 
   it('follows browser back/forward (popstate)', async () => {

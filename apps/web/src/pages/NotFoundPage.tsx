@@ -8,7 +8,7 @@ export function NotFoundPage({ pathname }: { pathname: string }) {
         There is no page at <code className="path">{pathname}</code>.
       </p>
       <p>
-        <Link to="/">Go to home</Link>
+        <Link to="/">Go to home</Link> · <Link to="/about">Go to about</Link>
       </p>
     </>
   );

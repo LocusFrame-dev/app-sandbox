@@ -26,6 +26,11 @@ export function App() {
                 Home
               </Link>
             </li>
+            <li>
+              <Link to="/about" aria-current={pathname === '/about' ? 'page' : undefined}>
+                About
+              </Link>
+            </li>
           </ul>
         </nav>
       </header>
