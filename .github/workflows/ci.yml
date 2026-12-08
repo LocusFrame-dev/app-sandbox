@@ -11,6 +11,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, "autopilot/**"]
 
 permissions:
@@ -53,6 +54,8 @@ jobs:
 
   e2e:
     name: e2e
+    # pm-council 103: skip only for draft pull requests.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -99,6 +102,10 @@ jobs:
           R_E2E: ${{ needs.e2e.result }}
         run: |
           echo "check=$R_CHECK test=$R_TEST e2e=$R_E2E"
+          if [ "$R_E2E" = "skipped" ] && [ "$R_CHECK" = "success" ] && [ "$R_TEST" = "success" ]; then
+            echo "::error::Draft PR: e2e skipped; mark the PR ready for the full ci-gate"
+            exit 1
+          fi
           for r in "$R_CHECK" "$R_TEST" "$R_E2E"; do
             if [ "$r" != "success" ]; then
               echo "::error::ci-gate 실패: success가 아닌 job이 있어요 ($r)"
